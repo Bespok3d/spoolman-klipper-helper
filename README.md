@@ -6,6 +6,8 @@
 ![printer](https://img.shields.io/badge/printer-Snapmaker%20U1-informational)
 ![stock firmware](https://img.shields.io/badge/stock%20firmware-no%20flashing-brightgreen)
 
+[Website](https://bespok3d.app/) · [Docs](https://bespok3d.app/docs/) · [Release announcements](https://bespok3d.app/docs/releases/)
+
 Zero-config Spoolman: active spool always tracked.
 
 A solo Bespok3d plugin repo: it ships one plugin (`spoolman`) and publishes a single index atom into `Bespok3d/main-index/atoms/`.
