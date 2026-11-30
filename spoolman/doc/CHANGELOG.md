@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.40
+## 0.1.41
 
 - Fix: after you unload a tagged spool and load one with no tag, the lane no longer goes back to
   the old spool. Before, a late answer from Spoolman could write the old spool onto the cleared
