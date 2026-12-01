@@ -1,7 +1,7 @@
 {
   "name": "spoolman",
   "title": "Spoolman Bridge",
-  "version": "0.1.41",
+  "version": "0.2.0-pre",
   "author": "bespoked",
   "min_daemon_version": "0.10.1",
   "description": "Spoolman for the U1 multi-tool: the active spool follows the tag the printer reads or the spool you pick, color and material reach the screen and AFC panel, tags are matched by their hardware UID, and you can record which printer each spool is on. Filament length per print is logged automatically.",
@@ -13,7 +13,7 @@
   "homepage": "https://github.com/Bespok3d/spoolman-klipper-helper",
   "changelog": "doc/CHANGELOG.md",
   "published_at": "2025-09-20",
-  "updated_at": "2026-08-17",
+  "updated_at": "2026-12-01",
   "publisher": "PLACEHOLDER",
   "provides": [
     {
@@ -269,6 +269,7 @@
     "moonraker-component",
     "klipper-config",
     "moonraker-config",
+    "ui-module",
     "restart"
   ],
   "install": {
@@ -307,6 +308,11 @@
       {
         "class": "klipper-config",
         "src": "files/cfg/klipper/spoolman_support_macros"
+      },
+      {
+        "class": "ui-module",
+        "src": "files/ui-modules/spoolman.mjs",
+        "name": "spoolman.mjs"
       }
     ],
     "restart": [

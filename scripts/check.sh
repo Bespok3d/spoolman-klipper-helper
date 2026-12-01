@@ -38,6 +38,7 @@ run_check "ruff"    ruff_in_dir "$PLUGIN_DIR" files tests tests_invitro
 # The moonraker proxy imports moonraker itself, so it is ruff-only; the pure modules carry the type
 # coverage.
 run_check "mypy"    mypy_in_dir "$PLUGIN_DIR" "$SPOOL_EXTRAS/logs.py" "$SPOOL_EXTRAS/u1_tools.py"
+run_check "ui-module" node --test "$PLUGIN_DIR/tests/ui-module.test.mjs"
 
 release_trigger_check "$REPO_ROOT"
 manifest_origin_check "$REPO_ROOT"

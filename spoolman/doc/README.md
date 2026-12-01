@@ -241,9 +241,10 @@ Each line is: **what you have** then how the name behaves, then how color/materi
 You do not have to type any of this. Every command below that has to do with a spool sits behind a
 button in the AFC panel of Fluidd and Mainsail: three at the top of the unit (clear all spools,
 detect spools, clear active) and a bar of three under every lane (add spool, update spool data, link
-spool). The buttons come with the Bespok3d Fluidd or Mainsail plugin, they only appear on a printer
-running this plugin, because they are its commands, and they are the same buttons in the same order
-in both. The console commands stay for anyone who prefers them, and for a slicer.
+spool). The three at the top of the unit come with this plugin; the bar under each lane comes back
+in a coming version. They only appear on a printer running this plugin, because they are its
+commands, and they are the same buttons in the same order in both. The console commands stay for
+anyone who prefers them, and for a slicer.
 
 ## Macros and commands
 
