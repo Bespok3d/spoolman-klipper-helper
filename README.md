@@ -29,11 +29,11 @@ printer-side adapter realizes it.
 
 ## Build locally
 
-Needs Node.js 20+. Builds run through the shared `Bespok3d/b3-builder` tool:
+Needs Node.js 20+. Builds run through the shared `@bespok3d/builder` tool:
 
 ```sh
-npm install github:Bespok3d/b3-builder
-npx b3-builder build --source ./spoolman --atom-repo Bespok3d/spoolman-klipper-helper
+npm install -g @bespok3d/builder
+b3-builder build --source ./spoolman --atom-repo Bespok3d/spoolman-klipper-helper
 # -> dist/spoolman-<ver>.b3 + dist/spoolman.atom.json
 ```
 
