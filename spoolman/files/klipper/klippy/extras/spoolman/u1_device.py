@@ -68,7 +68,7 @@ def _load_spools_config(printer: Any) -> list[dict[str, Any]]:
     ]
 
 
-class U1Tools:
+class U1Device:
     def __init__(self, config: Any, logs: Any) -> None:
         self.printer = config.get_printer() if hasattr(config, "get_printer") else config
         self.logs = logs

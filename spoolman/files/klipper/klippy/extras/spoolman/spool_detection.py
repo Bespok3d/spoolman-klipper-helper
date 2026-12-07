@@ -16,7 +16,7 @@ import json
 from .active_spool import coerce_spool_id
 from .afc import lane_spool_id
 from .filament_info import is_untagged_filament
-from .u1_tools import MAX_TOOLS_COUNT
+from .u1_device import MAX_TOOLS_COUNT
 
 
 class SpoolDetection:
@@ -25,13 +25,13 @@ class SpoolDetection:
         self.logs = helper.logs
         self.macros = helper.macros
         self.spoolman = helper.spoolman
-        self.u1_tools = helper.u1_tools
+        self.u1_device = helper.u1_device
         self.holders = helper.holders
         self.rfid_data_path = rfid_data_path
         self.pending_picks = {}
 
     def detect_spools(self):
-        detected_spools = self.u1_tools.get_spools_config()
+        detected_spools = self.u1_device.get_spools_config()
         self.logs.debug(f"detect_spools spools: {detected_spools}")
         self.holders.merge_detected_spools(detected_spools)
 
@@ -83,6 +83,6 @@ class SpoolDetection:
         def on_spool(spool, spoolman_unanswered, picked_spool_id=spool_id):
             self.holders.spools_by_id[picked_spool_id] = spool
         self.spoolman.resolve_spool({"SPOOL_ID": spool_id}, on_spool)
-        extruder = self.u1_tools.extruder_for_tool(tool_id)
+        extruder = self.u1_device.extruder_for_tool(tool_id)
         if extruder is not None:
             self.helper.push_spool_to_afc(extruder, spool_id)

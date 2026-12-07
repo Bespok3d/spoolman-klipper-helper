@@ -6,7 +6,7 @@ labels and summaries can name it. Filament presence is an injected callable: whe
 physically holds filament is device knowledge, and this store stays free of it.
 """
 from .filament_info import is_untagged_filament
-from .u1_tools import EXTRUDERS_COUNT
+from .u1_device import EXTRUDERS_COUNT
 
 
 def _merge_detected_fields(holder, detected_fields):

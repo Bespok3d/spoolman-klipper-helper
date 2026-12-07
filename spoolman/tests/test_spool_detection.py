@@ -49,7 +49,7 @@ class RecordingSpoolman:
         callback({"id": info["SPOOL_ID"]}, False)
 
 
-class FakeU1Tools:
+class FakeU1Device:
     def __init__(self, spools_config, extruder_by_tool=None):
         self.spools_config = spools_config
         self.extruder_by_tool = extruder_by_tool or {}
@@ -80,7 +80,7 @@ def build_detection(tmp_path, spools_config, rfid_data=None, mode="auto", extrud
         logs=logs,
         macros=macros,
         spoolman=RecordingSpoolman(),
-        u1_tools=FakeU1Tools(spools_config, extruder_by_tool),
+        u1_device=FakeU1Device(spools_config, extruder_by_tool),
         mode=mode,
         push_spool_to_afc=lambda channel, spool_id: afc_pushes.append((channel, spool_id)),
     )

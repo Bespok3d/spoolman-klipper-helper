@@ -14,7 +14,7 @@ from .active_spool import (
 )
 from .carrier_watch import ACTIVE_PRINT_STATES
 from .filament_info import filament_info_from_spoolman, filament_info_to_string
-from .u1_tools import EXTRUDERS_COUNT, live_extruder_map
+from .u1_device import EXTRUDERS_COUNT, live_extruder_map
 
 _ACTIVE_UNRESOLVED = object()
 # A toolchange's park->pick gap is 1-3s of carrier-empty that means NOTHING is settled; an eject

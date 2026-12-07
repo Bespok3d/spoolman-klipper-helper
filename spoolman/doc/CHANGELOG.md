@@ -6,7 +6,7 @@
   weight box shown only on a lane with a Spoolman spool, and the spool picker that reads Spoolman
   again each time it opens now come with this plugin, in Fluidd and in Mainsail alike. Before, the
   Fluidd and Mainsail plugins carried them. They look and work as they did there, and they show
-  with the Fluidd plugin 0.3.0 or the Mainsail plugin 0.2.0 and later, which load snap-ins.
+  with the Fluidd plugin 0.3.0 or the Mainsail plugin 0.2.0 and later, which load ui-plugins.
 
 ## 0.1.41
 

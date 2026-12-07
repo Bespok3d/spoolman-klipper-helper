@@ -23,7 +23,7 @@ from .spoolman.spool_holders import SpoolHolders
 from .spoolman.spool_resolution import SPOOLMAN_CONNECTED_ENDPOINT, SpoolResolution
 from .spoolman.spoolman import Spoolman
 from .spoolman.tracking import SpoolTracking
-from .spoolman.u1_tools import EXTRUDERS_COUNT, U1Tools
+from .spoolman.u1_device import EXTRUDERS_COUNT, U1Device
 
 RFID_DATA_FILE = "/oem/printer_data/config/bespok3d/data/rfid_data.json"
 MANUAL_SPOOLS_FILE = "/oem/printer_data/config/bespok3d/data/manual_spools.json"
@@ -38,7 +38,7 @@ class SpoolmanHelper:
         self.logging = options.logging
 
         self.logs = Logs(self.printer, self)
-        self.u1_tools = U1Tools(config, self.logs)
+        self.u1_device = U1Device(config, self.logs)
         self.spoolman = Spoolman(self.printer, self.logs, options)
         self.macros = Macros(self.printer, self.logs)
         self.commands = Commands(self.printer, self.logs, self)

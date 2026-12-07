@@ -8,7 +8,7 @@ this passive: no gcode is intercepted, no Moonraker round-trip exists, and an in
 always live (no stale-subscription races).
 """
 
-from .u1_tools import EXTRUDERS_COUNT
+from .u1_device import EXTRUDERS_COUNT
 
 # 4 Hz: a sample is a handful of in-process attribute reads, and the mount signal (the park
 # detector flipping at physical pickup) should reach Spoolman before the prime-tower purge

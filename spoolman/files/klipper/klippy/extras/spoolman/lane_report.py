@@ -3,7 +3,7 @@ import json
 
 from .afc import lane_filament_name
 from .filament_info import filament_info_to_string, is_untagged_filament
-from .u1_tools import EXTRUDERS_COUNT
+from .u1_device import EXTRUDERS_COUNT
 
 
 class LaneReport:

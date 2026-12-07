@@ -12,7 +12,7 @@ from .active_spool import coerce_spool_id
 from .afc import lane_spool_id
 from .card_uids import binding_uids
 from .filament_info import filament_info_to_string, is_untagged_filament
-from .u1_tools import EXTRUDERS_COUNT
+from .u1_device import EXTRUDERS_COUNT
 from .unmatched_tag import (
     applied_tag_message,
     candidate_report,
@@ -42,7 +42,7 @@ class SpoolResolution:
         self.logs = helper.logs
         self.macros = helper.macros
         self.spoolman = helper.spoolman
-        self.u1_tools = helper.u1_tools
+        self.u1_device = helper.u1_device
         self.writer = helper.writer
         self.holders = helper.holders
         self.channels_awaiting_spoolman = set()
@@ -240,7 +240,7 @@ class SpoolResolution:
 
     def get_mapped_spool_for_tool(self, tool_id):
         self.logs.verbose(f"Resolving extruder for T{tool_id}")
-        extruder = self.u1_tools.extruder_for_tool(tool_id)
+        extruder = self.u1_device.extruder_for_tool(tool_id)
         if extruder is None:
             self.logs.warn(f"Cannot find mapped extruder for T{tool_id}")
             return None

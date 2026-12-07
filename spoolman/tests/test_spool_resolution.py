@@ -124,7 +124,7 @@ class RecordingTracking:
         self.tracked_spools.append(spool_id)
 
 
-class FakeU1Tools:
+class FakeU1Device:
     def __init__(self, extruder_by_tool):
         self.extruder_by_tool = extruder_by_tool
 
@@ -141,7 +141,7 @@ def build_resolution(mode="auto", extruder_by_tool=None, **spoolman_traits):
         logs=logs,
         macros=macros,
         spoolman=RecordingSpoolman(**spoolman_traits),
-        u1_tools=FakeU1Tools(extruder_by_tool or {0: 0, 1: 1, 2: 2, 3: 3}),
+        u1_device=FakeU1Device(extruder_by_tool or {0: 0, 1: 1, 2: 2, 3: 3}),
         writer=RecordingWriter(),
         tracking=RecordingTracking(),
         mode=mode,

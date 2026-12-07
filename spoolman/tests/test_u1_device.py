@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from u1_tools import U1Tools, _element_at, _load_spools_config, live_extruder_map
+from u1_device import U1Device, _element_at, _load_spools_config, live_extruder_map
 
 
 class FakePrintTaskConfig:
@@ -74,7 +74,7 @@ def test_extruder_for_tool_resolves_from_live_map_without_priming() -> None:
     # firmware map was intact. The live map has nothing to prime, so the tool resolves straight
     # away and no error is logged.
     logs = RecordingLogs()
-    tools = U1Tools(FakePrinter(extruder_map=[0, 1, 2, 3, 0, 0]), logs)
+    tools = U1Device(FakePrinter(extruder_map=[0, 1, 2, 3, 0, 0]), logs)
     assert tools.extruder_for_tool(1) == 1
     assert tools.extruder_for_tool(4) == 0
     assert logs.errors == []
@@ -82,7 +82,7 @@ def test_extruder_for_tool_resolves_from_live_map_without_priming() -> None:
 
 def test_extruder_for_tool_reports_a_tool_absent_from_the_map() -> None:
     logs = RecordingLogs()
-    tools = U1Tools(FakePrinter(extruder_map=[0, 1, 2, 3]), logs)
+    tools = U1Device(FakePrinter(extruder_map=[0, 1, 2, 3]), logs)
     assert tools.extruder_for_tool(9) is None
     assert any("Cannot resolve extruder for T9" in line for line in logs.errors)
 
