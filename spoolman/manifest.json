@@ -103,6 +103,12 @@
         "default": "info"
       },
       {
+        "name": "SPOOLMAN_TAG_STORAGE",
+        "description": "Where Spoolman stores tag links: card_uids for the legacy custom field, or native for Spoolman native tags.",
+        "required": false,
+        "default": "card_uids"
+      },
+      {
         "name": "SPOOLMAN_TRACK_LOCATION",
         "description": "Write this printer's name into a loaded spool's Spoolman location, and clear it on unload.",
         "required": false,
@@ -165,6 +171,19 @@
       ],
       "default": "info",
       "hint": "How chatty the logs are, from least to most.",
+      "userEditable": true,
+      "scope": "global"
+    },
+    {
+      "key": "SPOOLMAN_TAG_STORAGE",
+      "label": "Spoolman tag storage",
+      "type": "select",
+      "options": [
+        "card_uids",
+        "native"
+      ],
+      "default": "card_uids",
+      "hint": "card_uids uses the compatible custom field. native uses Spoolman's native NFC/RFID tags and requires Spoolman 0.27.0 or newer.",
       "userEditable": true,
       "scope": "global"
     },

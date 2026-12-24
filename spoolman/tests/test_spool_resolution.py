@@ -811,6 +811,31 @@ def test_a_stock_snapmaker_tag_resolves_by_its_card_uid_before_its_sku():
     assert ("/api/v1/filament", f"article_number={SNAPMAKER_SKU}") not in requested
 
 
+def test_a_native_tag_resolves_through_spoolmans_tag_endpoint():
+    native_spool = {"id": 88, "tags": [{"uid": SNAPMAKER_UID_HEX}]}
+    resolved, requested = resolve_through_real_chain(
+        STOCK_SNAPMAKER_TAG,
+        {
+            ("/api/v1/spool", f"tag={SNAPMAKER_UID_HEX}"): [native_spool],
+        },
+        tag_storage="native",
+    )
+    assert resolved == [native_spool]
+    assert requested == [("/api/v1/spool", f"tag={SNAPMAKER_UID_HEX}")]
+
+
+def test_native_binding_posts_to_spoolmans_tag_endpoint():
+    printer = FakePrinter()
+    webhooks = SpoolmanCreatesWebhooks(printer, {})
+    spoolman = spoolman_on(webhooks, tag_storage="native")
+    outcomes = []
+    spoolman.bind_uids(32, [SNAPMAKER_UID_HEX], outcomes.append)
+    assert outcomes == [True]
+    assert webhooks.written == [
+        ("POST", "/api/v1/spool/32/tag", {"uid": SNAPMAKER_UID_HEX})
+    ]
+
+
 def test_a_tag_whose_uid_is_bound_to_nothing_falls_through_to_its_sku():
     resolved, requested = resolve_through_real_chain(
         {**STOCK_SNAPMAKER_TAG, "CARD_UID": [0x04, 0x11, 0x22, 0x33]})

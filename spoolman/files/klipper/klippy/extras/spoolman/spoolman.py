@@ -21,6 +21,16 @@ from .tag_registration import (
     vendor_id_named,
     vendor_payload,
 )
+from .tag_storage import (
+    CARD_UID_STORAGE,
+    NATIVE_TAG_STORAGE,
+    first_untagged_spool,
+    match_spool_by_storage_uids,
+    storage_uids,
+    stored_uids,
+    uid_bound_elsewhere,
+    uids_missing_from_spool,
+)
 from .unmatched_tag import (
     REGISTER_ARTICLE_NUMBER_TAKEN,
     REGISTER_DISABLED,
@@ -58,6 +68,7 @@ class Spoolman:
         self.strategy_chain = tuple(section.card_uids_strategy)
         self.auto_register = section.card_uids_auto_register
         self.write_form = section.card_uids_write_form
+        self.tag_storage = section.tag_storage
         self.register_from_tag = section.register_from_tag
         self._active_spool_epoch = 0
         self._claims_awaiting_bind = {}
@@ -222,7 +233,7 @@ class Spoolman:
                 on_registered(None, REGISTER_REFUSED)
                 return
             on_registered(spool_id, None, spool)
-            self._bind_claimed_spool(spool_id, card_uids.binding_uids(filament_info))
+            self._bind_claimed_spool(spool_id, self._storage_uids(filament_info))
 
         SpoolmanRequest(self.webhooks, self.logs, on_created).fetch(
             "/api/v1/spool", "", method="POST", body=spool_payload(filament_id))
@@ -277,7 +288,7 @@ class Spoolman:
             if error:
                 on_applied(REGISTER_REFUSED)
                 return
-            self.bind_uids(spool_id, card_uids.binding_uids(filament_info))
+            self.bind_uids(spool_id, self._storage_uids(filament_info))
             on_applied(None)
 
         SpoolmanRequest(self.webhooks, self.logs, on_patched).fetch(
@@ -318,7 +329,7 @@ class Spoolman:
     # went unanswered along the way, because a lane the user must go and fix in Spoolman and a
     # lane that failed because Spoolman is down are two different problems to report.
     def resolve_spool(self, info, callback):
-        uids = card_uids.binding_uids(info)
+        uids = self._storage_uids(info)
         self.logs.verbose(
             f"Resolving spool: vendor->{info.get('VENDOR')}, sku->{info.get('SKU')}, "
             f"spool_id->{info.get('SPOOL_ID')}, uids->{uids}, chain->{self.strategy_chain}"
@@ -358,17 +369,39 @@ class Spoolman:
             advance()
             return
 
+        if self.tag_storage == NATIVE_TAG_STORAGE:
+            self._resolve_by_native_tag(uids[0], callback, advance)
+            return
+
         def on_spools(error, spools):
             if error:
                 advance(unanswered=True)
                 return
-            spool = card_uids.match_spool_by_card_uids(spools or [], uids)
+            spool = match_spool_by_storage_uids(spools or [], uids, self.tag_storage)
             if spool:
                 self._take_spool_bound_to_tag(spool, uids, spools, callback)
             else:
                 advance()
 
         self._fetch_all_spools(on_spools)
+
+    def _resolve_by_native_tag(self, uid, callback, advance):
+        def on_spools(error, spools):
+            if error:
+                advance(unanswered=True)
+                return
+            spool = (spools or [None])[0]
+            if spool:
+                self._take_spool_bound_to_tag(spool, [uid], spools, callback)
+                return
+            advance()
+
+        self._fetch_native_tag(uid, on_spools)
+
+    def _fetch_native_tag(self, uid, callback):
+        SpoolmanRequest(self.webhooks, self.logs, callback).fetch(
+            "/api/v1/spool", f"tag={quote(uid, safe='')}"
+        )
 
     # Found by one UID, the spool is tied to the others as well: the other side's tag then finds it
     # by the spool identity the two sides share, and a spool bound before that identity was read
@@ -384,10 +417,10 @@ class Spoolman:
     # (an older version could do that), which only the user can sort out.
     def _tie_spool_to_every_uid(self, spool, uids, spools):
         spool_id = spool.get("id")
-        missing_uids = card_uids.uids_missing_from_spool(spool, uids)
+        missing_uids = uids_missing_from_spool(spool, uids, self.tag_storage)
         if not missing_uids or self._claimed_for_another_spool(missing_uids, spool_id):
             return
-        conflict = card_uids.uid_bound_elsewhere(spools, missing_uids, spool_id)
+        conflict = uid_bound_elsewhere(spools, missing_uids, spool_id, self.tag_storage)
         if conflict is None:
             self._bind_claimed_spool(spool_id, missing_uids)
             return
@@ -408,7 +441,9 @@ class Spoolman:
     # A tag tied to one spool, written onto or made into another, would leave one reel on two
     # spools. `spool_id` is the spool it goes onto, None for a spool still to be made.
     def _tag_tied_to_another_spool(self, filament_info, spools, spool_id):
-        uids = card_uids.binding_uids(filament_info)
+        uids = self._storage_uids(filament_info)
+        if self.tag_storage == NATIVE_TAG_STORAGE:
+            return False
         conflict = card_uids.uid_bound_elsewhere(spools, uids, spool_id)
         tie = ((conflict[0], conflict[1].get("id")) if conflict
                else self._claim_of_another_spool(uids, spool_id))
@@ -447,7 +482,7 @@ class Spoolman:
             if error:
                 advance(unanswered=True)
                 return
-            owner = card_uids.match_spool_by_card_uids(spools or [], uids)
+            owner = match_spool_by_storage_uids(spools or [], uids, self.tag_storage)
             if owner:
                 self._take_spool_bound_to_tag(owner, uids, spools, callback)
                 return
@@ -463,7 +498,9 @@ class Spoolman:
         if own_claim:
             callback(own_claim, False)
             return
-        untagged_spool = card_uids.first_untagged_spool(self._unclaimed_spools(filament_spools))
+        untagged_spool = first_untagged_spool(
+            self._unclaimed_spools(filament_spools), self.tag_storage
+        )
         if not untagged_spool:
             self._spool_for_new_roll(info, uids, filament_spools, callback, advance)
             return
@@ -543,7 +580,7 @@ class Spoolman:
     def _uids_of_spool(self, spool):
         claimed_uids = [uid for uid, claimed_spool_id in self._claims_awaiting_bind.items()
                         if claimed_spool_id == spool.get("id")]
-        return card_uids.spool_card_uids(spool) + claimed_uids
+        return stored_uids(spool, self.tag_storage) + claimed_uids
 
     def _say_no_spool_for_unidentified_roll(self, sku, uids):
         if not uids:
@@ -596,11 +633,25 @@ class Spoolman:
             f"/api/v1/field/spool/{card_uids.CARD_UIDS_FIELD}", "",
             method="POST", body=card_uids.card_uids_field_definition())
 
+    def define_tag_storage(self):
+        if self.tag_storage == CARD_UID_STORAGE:
+            self.define_card_uids_field()
+
+    def binding_uids(self, filament_info):
+        return storage_uids(filament_info, self.tag_storage)
+
+    def _storage_uids(self, filament_info):
+        return self.binding_uids(filament_info)
+
     def bind_uids(self, spool_id, uids, on_done=None):
         if not uids:
             self.logs.warn("Refusing to bind an empty or non-stable UID")
             if on_done:
                 on_done(False)
+            return
+
+        if self.tag_storage == NATIVE_TAG_STORAGE:
+            self._bind_native_tags(spool_id, uids, on_done)
             return
 
         def on_spools(error, spools):
@@ -610,6 +661,31 @@ class Spoolman:
             self._bind_unless_assigned(spool_id, uids, spools or [], on_done)
 
         self._fetch_all_spools(on_spools)
+
+    def _bind_native_tags(self, spool_id, uids, on_done):
+        pending_uids = list(uids)
+
+        def bind_next():
+            if not pending_uids:
+                if on_done:
+                    on_done(True)
+                return
+            uid = pending_uids.pop(0)
+
+            def on_bound(error, payload):
+                if error:
+                    self.logs.log(f"Bind failed for spool {spool_id}, UID {uid}: {error}")
+                    if on_done:
+                        on_done(False)
+                    return
+                self.logs.log(f"Bound native UID {uid} -> spool {spool_id}")
+                bind_next()
+
+            SpoolmanRequest(self.webhooks, self.logs, on_bound).fetch(
+                f"/api/v1/spool/{spool_id}/tag", "", method="POST", body={"uid": uid}
+            )
+
+        bind_next()
 
     # Without the inventory there is no telling whether another spool owns the UID, and no current
     # extra to merge into, so a PATCH then would wipe the spool's other extra fields.

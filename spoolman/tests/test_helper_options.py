@@ -2,6 +2,7 @@
 from spoolman.card_uids import ARRAY_WRITE_FORM, COMMA_SEPARATED_WRITE_FORM, DEFAULT_STRATEGY
 from spoolman.helper_options import HelperOptions, read_flag, read_mode, read_text
 from spoolman.print_task_writer import DEFAULT_SUBTYPE_SOURCES
+from spoolman.tag_storage import CARD_UID_STORAGE, NATIVE_TAG_STORAGE
 
 
 class FakeConfig:
@@ -28,6 +29,7 @@ def test_defaults_from_an_empty_section():
     assert options.card_uids_auto_register is False
     assert options.card_uids_write_form == ARRAY_WRITE_FORM
     assert options.register_from_tag is True
+    assert options.tag_storage == CARD_UID_STORAGE
 
 
 def test_making_a_spool_out_of_a_tag_is_on_until_it_is_switched_off():
@@ -54,6 +56,7 @@ def test_configured_section_is_read_through():
         "card_uids_write_form": " Comma_Separated ",
         "spoolman_overrides_tag": "on",
         "subtype_sources": " Variant , sub_type ",
+        "tag_storage": " native ",
     }))
     assert options.spoolman_overrides_tag is True
     assert options.subtype_sources == ("variant", "sub_type")
@@ -64,6 +67,7 @@ def test_configured_section_is_read_through():
     assert options.card_uids_strategy == ("uid", "sku")
     assert options.card_uids_auto_register is True
     assert options.card_uids_write_form == COMMA_SEPARATED_WRITE_FORM
+    assert options.tag_storage == NATIVE_TAG_STORAGE
 
 
 def test_an_unreadable_subtype_source_list_keeps_the_shipped_order():
@@ -89,6 +93,7 @@ def test_a_section_that_reached_the_printer_unsubstituted_still_loads():
         "card_uids_strategy": "$CARD_UIDS_STRATEGY",
         "card_uids_auto_register": "$CARD_UIDS_AUTO_REGISTER",
         "card_uids_write_form": "$CARD_UIDS_WRITE_FORM",
+        "tag_storage": "$SPOOLMAN_TAG_STORAGE",
     }))
     assert options.mode == "auto"
     assert options.track_location is False
@@ -98,6 +103,7 @@ def test_a_section_that_reached_the_printer_unsubstituted_still_loads():
     assert options.card_uids_strategy == tuple(DEFAULT_STRATEGY)
     assert options.card_uids_auto_register is False
     assert options.card_uids_write_form == ARRAY_WRITE_FORM
+    assert options.tag_storage == CARD_UID_STORAGE
 
 
 def test_unknown_write_form_falls_back_to_the_array():

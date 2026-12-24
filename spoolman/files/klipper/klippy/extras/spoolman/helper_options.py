@@ -5,6 +5,7 @@ benches construct the helper that way), falling back to the option's default.
 """
 from .card_uids import parse_strategy_chain, parse_write_form
 from .print_task_writer import DEFAULT_SUBTYPE_SOURCES, KNOWN_SUBTYPE_SOURCES
+from .tag_storage import DEFAULT_TAG_STORAGE, parse_tag_storage
 
 TRUTHY = ("true", "1", "on", "yes")
 POSSIBLE_MODES = ("manual", "auto")
@@ -46,3 +47,4 @@ class HelperOptions:
         self.card_uids_auto_register = read_flag(config, "card_uids_auto_register")
         self.register_from_tag = read_flag(config, "register_from_tag", default=True)
         self.card_uids_write_form = parse_write_form(_read_raw(config, "card_uids_write_form", ""))
+        self.tag_storage = parse_tag_storage(_read_raw(config, "tag_storage", DEFAULT_TAG_STORAGE))
