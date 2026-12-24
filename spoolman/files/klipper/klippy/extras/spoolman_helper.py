@@ -69,7 +69,7 @@ class SpoolmanHelper:
 
     def _on_ready(self):
         self.logs.log(f"Loaded! mode: {self.mode}, logs level: {self.logging}")
-        self.spoolman.define_card_uids_field()
+        self.spoolman.define_tag_storage()
         self._register_filament_update_source()
         self.detect_spools()
         self.manual_restore.restore_all()

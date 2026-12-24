@@ -24,6 +24,8 @@ reads), with zero patches to Klipper or Moonraker.
   an untagged lane in the meantime wins over the older pick.
 - Optionally records which printer a spool is on, in Spoolman's location field (see
   [Where a spool is](#where-a-spool-is-location-tracking)).
+- Supports Spoolman's native NFC/RFID tags as well as the older `card_uids` custom field. Choose the
+  same storage setting as the firmware and the app that links your tags.
 - Handles the U1's 32 virtual-tool system for jobs that need more than 4 filaments.
 - Logs filament length used per print automatically.
 
@@ -91,16 +93,16 @@ match wins. By default that order is `spool_id, uid, sku`:
   does not matter, but the whole number must match, and only one filament may carry it: when two
   filaments share it, the tag matches neither and the spool stays untracked.
 
-You can change the order with the **Spool resolution order** setting. A bound UID is stored on the
-Spoolman spool in a `card_uids` field (a list, since a spool can carry two tags). That is the same
-field a companion mobile app writes, and we read what that app stores however it spelled it (any
-letter case, `:` or `-` between the bytes, the bytes spaced apart, a leading `0x`, a list or one
-comma-separated value), so a binding made there resolves here. **How tag UIDs are stored in
-Spoolman** picks what we write back: `array` (the default, a proper list) or `comma_separated` for
-an app on the other side that cannot read a list. A UID we store is always bare lowercase hex, and
-either form is read back correctly here. Bindings are
-additive and de-duplicated, and a spool's other fields are preserved. Re-randomizing tags
-(DESFire) are never used as a key.
+You can change the order with the **Spool resolution order** setting. **Spoolman tag storage**
+selects the store used for UID lookup and binding:
+
+- `card_uids` keeps the compatible custom field. It accepts the list and comma-separated forms
+  written by companion apps, and preserves the spool's other fields.
+- `native` uses Spoolman's own NFC/RFID tag records and requires Spoolman `0.27.0` or newer. The
+  native store uses the physical card UID only, not the shared Bambu spool identity.
+
+Native tags are linked with Spoolman's tag API, so a tag already linked to another spool is refused
+by Spoolman instead of being duplicated. Re-randomizing tags (DESFire) are never used as a key.
 
 - **One roll, one spool:** a tag found by SKU is only ever given a spool of that filament that has
   no tag yet. When every spool of that filament already has a tag, only a tag that names its spool
@@ -285,6 +287,9 @@ slicer:
 ## Configuration
 
 - **Spoolman server address** (required): where your Spoolman instance lives.
+- **Spoolman tag storage** (`card_uids` or `native`): choose `native` when your printer and tag app
+  use Spoolman's native NFC/RFID tags. Native tags require Spoolman `0.27.0` or newer. The default
+  remains `card_uids` for existing installations.
 - **Selection mode** (`auto` or `manual`): in `auto`, the RFID tag is the source of truth and
   falls back to a manually selected spool; in `manual`, the manual selection drives and tags are
   the fallback.

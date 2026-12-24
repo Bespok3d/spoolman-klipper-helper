@@ -315,7 +315,7 @@ class SpoolResolution:
             self.logs.error(f"Channel must be 0..{EXTRUDERS_COUNT - 1}")
             return
         tag = self.holders.spool_holders[channel]
-        uids = binding_uids(tag) if tag else []
+        uids = self._binding_uids(tag) if tag else []
         if not uids:
             self.logs.warn(f"No stable tag UID on channel {channel} to bind to spool {spool_id}")
             return
@@ -328,3 +328,8 @@ class SpoolResolution:
             self._bind_resolved_spool(channel, tag, spool_id)
 
         self.spoolman.bind_uids(spool_id, uids, on_bound)
+
+    def _binding_uids(self, tag):
+        if hasattr(self.spoolman, "binding_uids"):
+            return self.spoolman.binding_uids(tag)
+        return binding_uids(tag)

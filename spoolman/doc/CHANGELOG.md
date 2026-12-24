@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add optional Spoolman native NFC/RFID tag storage. Set **Spoolman tag storage** to `native` when
+  the printer and tag app use Spoolman `0.27.0` or newer native tags. Existing `card_uids` storage
+  remains the default.
+
 ## 0.2.0-pre
 
 - The Spoolman buttons in the AFC panel ("Clear all spools", "Detect spools", "Clear active"), the
